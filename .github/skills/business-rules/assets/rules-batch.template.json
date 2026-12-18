@@ -1,0 +1,64 @@
+{
+  "rules": [
+    {
+      "category": "VALIDATION",
+      "module": "[NEEDS INPUT: module name]",
+      "title": "[NEEDS INPUT]",
+      "statement": "[NEEDS INPUT: When ... the X property must ...; otherwise the message 'exact text' is shown]",
+      "plainSummary": "[NEEDS INPUT]",
+      "messages": [],
+      "enforcement": [
+        {
+          "layer": "BusinessLayer",
+          "strength": "Authoritative",
+          "sourceRef": {"path": "[NEEDS INPUT]", "symbol": "[NEEDS INPUT]", "lines": "[NEEDS INPUT]"},
+          "excerpt": "[NEEDS INPUT]"
+        }
+      ],
+      "journeySteps": ["J-01:S1"],
+      "confidence": "High",
+      "impact": "Medium"
+    },
+    {
+      "category": "CALCULATION",
+      "ref": "calc",
+      "module": "[NEEDS INPUT: module name]",
+      "title": "[NEEDS INPUT]",
+      "statement": "[NEEDS INPUT]",
+      "plainSummary": "[NEEDS INPUT]",
+      "inputs": [],
+      "outputs": [],
+      "formula": "[NEEDS INPUT: exact formula as coded]",
+      "enforcement": [
+        {
+          "layer": "BusinessLayer",
+          "strength": "Authoritative",
+          "sourceRef": {"path": "[NEEDS INPUT]", "symbol": "[NEEDS INPUT]", "lines": "[NEEDS INPUT]"},
+          "excerpt": "[NEEDS INPUT]"
+        }
+      ],
+      "journeySteps": ["J-01:S1"],
+      "confidence": "High",
+      "impact": "High"
+    },
+    {
+      "category": "DECISION",
+      "module": "[NEEDS INPUT: module name]",
+      "title": "[NEEDS INPUT]",
+      "statement": "[NEEDS INPUT]",
+      "plainSummary": "[NEEDS INPUT]",
+      "relatedRuleIds": ["ref:calc"],
+      "enforcement": [
+        {
+          "layer": "BusinessLayer",
+          "strength": "Authoritative",
+          "sourceRef": {"path": "[NEEDS INPUT]", "symbol": "[NEEDS INPUT]", "lines": "[NEEDS INPUT]"},
+          "excerpt": "[NEEDS INPUT]"
+        }
+      ],
+      "journeyIds": ["J-01"],
+      "confidence": "Medium",
+      "impact": "Medium"
+    }
+  ]
+}
