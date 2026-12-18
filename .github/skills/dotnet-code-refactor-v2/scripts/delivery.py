@@ -225,7 +225,8 @@ def fill_template(template, data):
             if tickets:
                 content = "\n".join("Closes #%s" % t.lstrip("#") if re.match(r"^#?\d+$", t) else t for t in tickets)
             else:
-                content = "None provided. The human must link the ticket before marking this PR ready for review."
+                content = ("Closes #\n\n_No ticket provided. The human must link the ticket before marking this PR ready "
+                           "for review._")
                 warnings.append("No ticket supplied; do not invent one.")
         elif "tested" in key or "testing" in key:
             text = (data.get("testing") or "").strip()
@@ -303,8 +304,8 @@ def cmd_conventions(args):
     labels = load_label_names(repo, args.labels_file)
     info["releaseLabels"] = sorted(l for l in (labels or []) if l.startswith("release:")) if labels is not None else "gh unavailable"
     remote = git(repo, "branch", "-a", "--format=%(refname:short)", check=False).split()
-    info["branchPrefixesSeen"] = sorted({b.split("/")[-2] if b.startswith("origin/") and b.count("/") > 1 else b.split("/")[0]
-                                         for b in remote if "/" in b and b not in ("origin/HEAD",)})[:12]
+    names = [b[len("origin/"):] if b.startswith("origin/") else b for b in remote if b != "origin/HEAD" and b != "origin"]
+    info["branchPrefixesSeen"] = sorted({b.split("/")[0] for b in names if "/" in b})[:12]
     info["husky"] = (repo / ".husky" / "task-runner.json").exists()
     info["sonarConfig"] = (repo / "SonarQube.Analysis.xml").exists()
     info["copilotInstructions"] = (repo / ".github" / "copilot-instructions.md").exists()

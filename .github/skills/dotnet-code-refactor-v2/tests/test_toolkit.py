@@ -159,7 +159,8 @@ class PrBodyTests(unittest.TestCase):
         self.assertIn("## AI assistance", body)
         self.assertIn("A. Human", body)
         self.assertTrue(any("ticket" in w.lower() for w in warnings))
-        self.assertNotIn("Closes #\n", body)
+        self.assertIn("Closes #\n", body)
+        self.assertIn("No ticket provided", body)
 
     def test_ticket_formats(self):
         body, _ = delivery.fill_template(self.TEMPLATE, {"description": "x", "tickets": ["42"], "testing": "y"})

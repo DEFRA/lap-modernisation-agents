@@ -114,6 +114,24 @@ delivery.py pr-create ... --execute --confirmed-by "<human name>"        # after
 Always `--draft`. The command verifies the gate evidence is for HEAD, labels exist and match the
 repo contract, then runs `gh pr create`. It writes `pr-artifact.json` next to the gate result.
 
+## Repos without a .NET solution
+
+`quality_gate.py run` needs a .NET solution, so for a Python/docs-only repo there is no gate
+evidence and `delivery.py commit` refuses. Do not bypass it silently. Instead: tell the human, run
+the equivalent checks that exist (`check-commit`, compile/tests, `quality_gate.py scan-patterns`),
+commit with explicit paths using `git commit -n -F <file>` only after the human agrees, and state
+in the PR "Quality gate results" section exactly which checks ran and that the .NET gate was not
+applicable. Everything else (branch rule, identity, no trailers, template, draft PR, human
+confirmation) still applies.
+
+## What the agent asks the human during delivery
+
+Intake (one batch): reviewer name, ticket id, release increment or component if unclear, base
+branch, dry-run or real. Before push and again before `pr-create`: explicit confirmation showing
+the branch, commits, gate summary, labels and PR title/body. It also asks whenever a ticket, label
+or increment is missing, when the git identity is missing or looks like an AI/bot, or when the
+tree is dirty. It never fills these gaps itself.
+
 ## Never
 
 Commit or push on a protected branch; skip the gate; use `-n` without a passing gate; amend or
