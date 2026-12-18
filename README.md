@@ -20,12 +20,13 @@ Compatible with: GitHub Copilot, Claude Code, Codex CLI, Gemini CLI, Cursor, Win
 | .NET Application Modernisation | 4 | .NET Framework Upgrade, Code Refactor, Service Modernisation (WCF/ASMX→REST), Windows Service to Lambda |
 | Identity & Authentication | 1 | Identity Migration Orchestrator *(routes internally to SAML and OIDC sub-agents)* |
 | PDF & Reporting | 2 | PDF Migration Orchestrator *(routes internally to Discovery, Infrastructure, Converter, Validation sub-agents)*, PDF Report Modernizer |
-| Testing & Quality | 3 | .NET Test Automation, Playwright Tester, E2E Baseline Orchestrator *(routes internally to 6 sub-agents)* |
+| Testing & Quality | 4 | .NET Test Automation, Playwright Tester, E2E Baseline Orchestrator *(routes internally to 6 sub-agents)*, UAT Orchestrator *(routes internally to 4 sub-agents)* |
+| Analysis & Insight | 2 | Business Rules Orchestrator *(routes internally to Extractor and Reviewer)*, Performance Analyst *(uses Performance Reviewer)* |
 | Security | 1 | Security Code Analysis |
 | Project Management | 1 | Requirements to Scrum Board |
 | Utilities | 1 | GraphAPI Send Mail |
 | UI Compliance | 1 | GDS UI Compliance |
-| **Total** | **18** | |
+| **Total** | **21** | |
 
 ## Available Agents
 
@@ -155,6 +156,14 @@ Orchestrates the full end-to-end migration pipeline for replacing a programmatic
 Cleans and improves legacy code with a strong focus on maintainability, error handling, and structured logging. Runs five ordered skills: code cleanup → global exception handling → Application Insights logging → build validation → HTML report. Does not change business logic.
 
 **Skills**: `.github/skills/dotnet-code-refactor/`
+
+#### Code Refactor Agent v2 (guardrailed change and refactor)
+
+**Entry point**: `.github/agents/dotnet-code-refactor-v2.agent.md` · **Guide**: `.github/docs/dotnet-code-refactor-v2-agent-guide.md` · **Version**: `.github/agents/versions/dotnet-code-refactor/v2/`
+
+Extends v1 (left unchanged) with a `change` mode and a guardrailed delivery pipeline: repo-convention grounding, human-approved plan, performance- and security-aware coding, a Sonar-aligned local quality gate (90% new-code coverage, ≤3% duplication, analyzers, vulnerable packages, secrets, pattern checks), then branch, imperative commit without AI trailer (`-n` only after the gate), and a draft PR using the repo's template and `release:<component>:<level>` labels. Evals: `evals/dotnet-code-refactor/`.
+
+**Skill**: `.github/skills/dotnet-code-refactor-v2/` (scripts: `quality_gate.py`, `delivery.py`; unit tests in `tests/`)
 
 ---
 
@@ -504,6 +513,60 @@ Generates a Playwright E2E behavioural baseline test suite for a pre-migration W
 - C# NUnit Playwright test project with page objects and test specs
 - Selector registry and test execution reports
 - Signed-off baseline for pre-migration application behaviour
+
+---
+
+### Business Rules Orchestrator
+
+**Entry point**: `.github/agents/business-rules-orchestrator.agent.md` · **Guide**: `.github/docs/business-rules-agent-guide.md`
+
+Extracts the business rules of a codebase (and, if migrated, the legacy codebase) and presents them as a shareable report organised by user journey, in technical language with a one-line plain-language summary per rule. Covers ten categories (validation, calculation, workflow, authorisation, constraint, decision, notification, temporal, reporting, audit), records where each rule is enforced (UI, business layer, database) and flags hidden, UI-only and conflicting rules. Every rule cites file, symbol, lines and a quoted excerpt. Static extraction cannot prove completeness, so the report shows a coverage ledger, independent review and SME confirmation status.
+
+| Agent | Entry point | Purpose |
+|-------|-------------|---------|
+| Business Rules Extractor | `business-rules-extractor.agent.md` | Extract rules for one module or journey, stack-aware |
+| Business Rules Reviewer | `business-rules-reviewer.agent.md` | Independent source check and coverage review |
+
+**Outputs** (git-ignored `analysis-projects/<project>/business-rules/`): HTML report (business and technical views, journey diagrams, category matrix), Excel workbook, Markdown copy, and a UAT requirements export for `uat-analyst`.
+
+---
+
+### Performance Analyst
+
+**Entry point**: `.github/agents/performance-analyst.agent.md` · **Guide**: `.github/docs/performance-analyst-agent-guide.md`
+
+Read-only, evidence-based performance analysis of a journey, screen or endpoint, or a general scan. Detects the technology stack, loads the matching stack pack (.NET, EF Core/ADO.NET, CSLA, SQL Server, WebForms, front end, integration, caching, generic fallback), traces the call path from UI to SQL, and records findings with cited code, mechanism, estimated impact, confidence, how to confirm, a before/after fix and trade-offs. Estimates are never presented as measurements; the developer supplies plans, volumes and measurements, and no database credentials are ever requested.
+
+| Agent | Entry point | Purpose |
+|-------|-------------|---------|
+| Performance Reviewer | `performance-reviewer.agent.md` | Independent check of mechanism, impact and fix |
+
+**Outputs** (git-ignored `analysis-projects/<project>/performance/`): HTML dashboard with call-path diagram, Markdown and Excel.
+
+---
+
+### UAT Orchestrator
+
+**Entry point**: `.github/agents/uat-orchestrator.agent.md` · **Guide**: `.github/docs/uat-agent-guide.md`
+
+Prepares and runs User Acceptance Testing for a new or migrated web application with a human in the loop. Discovers modules, roles and business rules (from the new and, if migrated, the legacy codebase plus documents), produces a UAT plan with coverage and account matrices, authors Gherkin scenarios into Excel (positive, negative, edge, role, email, report, cross-module), has them independently reviewed, then executes them live in the VS Code integrated browser while the human logs in. **Generates no automation scripts and never accepts credentials.** Reports are an Excel workbook and HTML dashboards with run history and reruns.
+
+**Sub-agents**:
+
+| Agent | Entry point | Purpose |
+|-------|-------------|---------|
+| UAT Analyst | `uat-analyst.agent.md` | Discovery, then the UAT plan |
+| UAT Scenario Writer | `uat-scenario-writer.agent.md` | Author Gherkin scenarios per module or scenario |
+| UAT Reviewer | `uat-reviewer.agent.md` | Independent review against the real sources |
+| UAT Executor | `uat-executor.agent.md` | Guided execution in the integrated browser |
+
+**Key outputs** (per project, in the git-ignored `uat-projects/<project>/`):
+
+- `UAT-<project>.xlsx` — plan, traceability, scenarios per module, run history, defects, change log
+- `reports/run-NNN/index.html` and per-module HTML dashboards
+- JSON state (context, plan, scenarios, runs, defects) and evidence per run
+
+Requires Python 3.10+ and `openpyxl`.
 
 ---
 
