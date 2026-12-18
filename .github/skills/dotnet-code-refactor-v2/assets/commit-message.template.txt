@@ -1,0 +1,6 @@
+Remove empty catch blocks from the export service
+
+Log the exception with structured telemetry and rethrow a typed
+DataAccessException so failures are no longer swallowed.
+Behaviour for successful exports is unchanged; characterisation
+tests pass unmodified.
