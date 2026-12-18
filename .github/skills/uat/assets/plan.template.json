@@ -1,0 +1,35 @@
+{
+  "modules": [
+    {
+      "code": "[NEEDS INPUT: 2-8 char unique code, e.g. REQ]",
+      "name": "[NEEDS INPUT: module name]",
+      "roles": ["[NEEDS INPUT: role]"],
+      "integrations": ["email", "report", "upload"],
+      "targets": {"Positive": 0, "Negative": 0, "Edge": 0, "Validation": 0, "Workflow": 0, "Role": 0, "Email": 0, "Report": 0},
+      "notes": ""
+    }
+  ],
+  "accounts": [
+    {"alias": "UAT-[Role]-01", "role": "[NEEDS INPUT: role]", "modules": ["[NEEDS INPUT: module name]"], "notes": "Alias and role only. Never credentials."}
+  ],
+  "requirements": [
+    {"id": "R-001", "category": "BusinessRule", "module": "[NEEDS INPUT: module name]", "text": "[NEEDS INPUT]", "sourceRef": "[NEEDS INPUT]"}
+  ],
+  "flow": ["[NEEDS INPUT: module names in execution order]"],
+  "entryCriteria": [
+    "Environment URL reachable and build/version recorded",
+    "Reference data loaded",
+    "Test accounts available for every role in the account matrix",
+    "Mailbox access available for email scenarios"
+  ],
+  "exitCriteria": {
+    "minPassRatePercent": 95,
+    "maxOpenBySeverity": {"Blocker": 0, "Major": 0},
+    "allSmokePass": true,
+    "noPendingConfirmations": true,
+    "allScenariosExecuted": true
+  },
+  "openQuestions": [
+    {"id": "Q-1", "question": "[NEEDS INPUT]", "status": "Open"}
+  ]
+}

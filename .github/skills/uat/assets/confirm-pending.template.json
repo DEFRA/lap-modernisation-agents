@@ -1,0 +1,14 @@
+{
+  "scenarioId": "REQ-003",
+  "outcome": "As Expected | Issue",
+  "confirmedBy": "Human name",
+  "note": "The human's own words: what they saw (e.g. email received 10:42, subject '...')",
+  "actual": "Required for Issue",
+  "evidenceExcerpt": "Quote supporting the verdict",
+  "rolesVerified": [
+    {"role": "Submitter", "observedIdentity": "Header shows 'Sam Submitter'", "humanConfirmed": true}
+  ],
+  "reproSteps": ["Issue only"],
+  "testDataUsed": "Issue only",
+  "observedSeverity": "Issue only"
+}
