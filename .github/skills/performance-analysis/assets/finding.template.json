@@ -1,0 +1,34 @@
+{
+  "_comment": "One finding. Omit 'id' for a new finding (the toolkit assigns F-NNN). Include 'id' and run add-findings --update to revise. Do not set review, status Measured or measurements here: review comes from performance-reviewer, Measured only from record-measurement. Replace every placeholder; the validator rejects vague text and unverifiable numbers.",
+  "title": "Short, specific title naming the mechanism and the place, e.g. 'N+1 query per order line in OrderService.GetOrders'",
+  "journey": "Exact journey name as saved in the call path, or 'General scan'",
+  "callPathHopIds": ["J1-H3"],
+  "category": "DataAccess | Query | Index | Algorithm | Concurrency | Caching | Memory | IO | Network | Frontend | Configuration | Architecture",
+  "antiPattern": "Named pattern, e.g. 'N+1 queries', 'Non-sargable predicate', 'Sync-over-async', 'RBAR cursor'",
+  "sourceRef": {
+    "path": "src/Services/OrderService.cs (relative to a recorded codebase path, or absolute)",
+    "symbol": "OrderService.GetOrders",
+    "lines": "42-58"
+  },
+  "excerpt": "Code or SQL quoted verbatim from the cited lines. Use '...' on its own line to elide.",
+  "mechanism": "Precise: what executes, how many times, and why that costs time or memory. At least 12 words. No 'may be slow', 'could be inefficient', 'optimise', 'etc.'.",
+  "trigger": "The data volume or condition where it hurts, tied to the intake (for example 'orders per customer = 500 from the intake') or 'volume unknown - needs input'.",
+  "estimatedImpact": {
+    "level": "High | Medium | Low",
+    "basis": "Reference to the trigger/volume (a number or named volume from the intake) or 'volume unknown - needs input'.",
+    "magnitudeNote": "Counts or complexity only, e.g. 'one round trip per order row: 1 + N queries per request'. No invented timings or percentages."
+  },
+  "confidence": "Confirmed-in-code | Suspected-needs-measurement",
+  "howToConfirm": "Exact measurement: which plan, SET STATISTICS IO output, trace, counter, benchmark or log, run how, on what data.",
+  "recommendation": {
+    "summary": "One sentence stating the change.",
+    "steps": ["Step 1", "Step 2"],
+    "before": "Code or SQL as it is now (required when effort is S or M)",
+    "after": "Code or SQL after the change (required when effort is S or M)",
+    "docsRef": "Named official guidance and section, e.g. 'EF Core docs: Efficient Querying - Loading related data'. Do not invent URLs."
+  },
+  "tradeoffs": "What the fix costs or risks: memory, complexity, behaviour change, maintenance.",
+  "risk": "Regression risk and exactly what to retest after the change.",
+  "effort": "S | M | L",
+  "stackPack": "efcore-and-adonet"
+}

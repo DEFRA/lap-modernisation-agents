@@ -1,0 +1,26 @@
+{
+  "_comment": "Intake for set-context --file. Lists replace the stored lists. NEVER put credentials, connection strings, tokens or usernames/passwords here; the toolkit rejects them. Paste plans/statistics/logs into files and list them under 'evidence' (path is copied into the project evidence folder after a secret scan).",
+  "codebasePaths": ["C:\\path\\to\\target\\codebase"],
+  "legacyCodebasePath": null,
+  "scope": {
+    "generalScan": false,
+    "journeys": ["Name of the journey, screen, endpoint or process"],
+    "description": "Where it degrades and for whom, in one or two sentences"
+  },
+  "symptoms": ["e.g. Order list takes noticeably longer after month-end; worse with more than a few hundred orders"],
+  "dataVolumes": [
+    {"name": "Orders table rows", "value": "2000000", "note": "approximate, from DBA"},
+    {"name": "Concurrent users at peak", "value": "40", "note": ""}
+  ],
+  "environment": "e.g. App: 2 vCPU / 4 GB x 2 instances; DB: SQL Server 2022, 4 vCores. Say 'unknown' if not known.",
+  "stackDetected": [
+    {"name": "ASP.NET Core Razor Pages", "version": "net10.0", "packs": ["dotnet-aspnetcore", "caching-and-concurrency"], "confidence": "Detected"},
+    {"name": "EF Core", "version": "10.0", "packs": ["efcore-and-adonet"], "confidence": "Detected"},
+    {"name": "SQL Server", "version": "2022", "packs": ["sql-server"], "confidence": "Assumed"}
+  ],
+  "evidence": [
+    {"type": "QueryPlan", "name": "Orders list plan (text)", "path": "C:\\path\\to\\plan.txt", "note": "Actual plan pasted by the developer"},
+    {"type": "DDL", "name": "Index scripts", "path": "C:\\path\\to\\indexes.sql", "note": ""}
+  ],
+  "notes": []
+}
