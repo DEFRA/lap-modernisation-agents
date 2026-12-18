@@ -1,0 +1,19 @@
+{
+  "scenarioId": "REQ-001",
+  "outcome": "As Expected | Issue | Blocked | Pending human confirmation",
+  "actual": "What was actually seen, quoted from the page.",
+  "evidenceExcerpt": "Exact text quoted from the page snapshot that supports the verdict",
+  "actionLog": ["Opened Menu > New request", "Typed 'UAT Request 001' in Title", "Clicked Submit", "Read the banner"],
+  "rolesVerified": [
+    {"role": "Submitter", "observedIdentity": "Header shows 'Sam Submitter'", "humanConfirmed": true}
+  ],
+  "humanConfirmations": [
+    {"by": "name", "at": "ISO time", "note": "Only for human-confirm steps: what the human reported"}
+  ],
+  "reproSteps": ["Issue only: numbered, exact steps incl. role, page path, test data, observed vs expected"],
+  "testDataUsed": "Issue only: the exact data used",
+  "observedSeverity": "Blocker | Major | Minor | Cosmetic (Issue only)",
+  "blockedReason": "Blocked only",
+  "pendingReason": "Pending human confirmation only: what the human must check",
+  "evidence": ["Optional paths of screenshot files saved by the human"]
+}

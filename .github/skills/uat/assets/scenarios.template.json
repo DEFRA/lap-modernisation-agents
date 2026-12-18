@@ -1,0 +1,26 @@
+[
+  {
+    "module": "[exact plan module name]",
+    "title": "Submitter creates a request with a valid title",
+    "type": "Positive",
+    "priority": "High",
+    "severity": "Major",
+    "smoke": true,
+    "regression": true,
+    "roles": ["Submitter"],
+    "sourceRef": "HLD 2.1; RequestController.Create",
+    "covers": ["R-001"],
+    "dependsOn": [],
+    "preconditions": "Submitter is logged in; no request titled 'UAT Request 001' exists.",
+    "dataStrategy": "Creates one record titled 'UAT Request 001 <yyyymmddhhmm>'. Not cleaned up; unique suffix avoids clashes on rerun.",
+    "testData": "Title = 'UAT Request 001'; Description = 'Created by UAT'",
+    "gherkin": "Scenario: Create request\n  Given [Submitter] is on the 'New request' page\n  When [Submitter] enters the title 'UAT Request 001' and clicks 'Submit'\n  Then [Submitter] sees the banner 'Request submitted'",
+    "steps": [
+      {"n": 1, "kind": "navigate", "role": "Submitter", "action": "Open the New request page", "target": "Menu > New request"},
+      {"n": 2, "kind": "action", "role": "Submitter", "action": "Enter the title", "target": "Title", "value": "UAT Request 001"},
+      {"n": 3, "kind": "action", "role": "Submitter", "action": "Click Submit", "target": "Submit button"},
+      {"n": 4, "kind": "verify", "role": "Submitter", "action": "Read the banner", "target": "Banner", "expected": "Banner reads 'Request submitted'"}
+    ],
+    "expected": "Banner reads 'Request submitted' and the request appears in 'My requests' with status 'Submitted'."
+  }
+]

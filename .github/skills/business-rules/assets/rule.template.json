@@ -1,0 +1,37 @@
+{
+  "category": "WORKFLOW",
+  "module": "[NEEDS INPUT: module name]",
+  "journeyIds": [],
+  "journeySteps": ["J-01:S1"],
+  "title": "[NEEDS INPUT: short noun phrase]",
+  "statement": "[NEEDS INPUT: When/If ... then ... with exact literals, thresholds, operators, state and role names as written in the code]",
+  "plainSummary": "[NEEDS INPUT: one line, business language]",
+  "inputs": [],
+  "outputs": [],
+  "formula": "",
+  "thresholds": {},
+  "constants": {},
+  "messages": [],
+  "enforcement": [
+    {
+      "layer": "BusinessLayer",
+      "strength": "Authoritative",
+      "sourceRef": {"path": "[NEEDS INPUT: file path]", "symbol": "[NEEDS INPUT: class.method]", "lines": "[NEEDS INPUT: 12-20]"},
+      "excerpt": "[NEEDS INPUT: short verbatim excerpt; replace any secret with [REDACTED]]",
+      "codebase": "target"
+    }
+  ],
+  "rolesAffected": [],
+  "statusTransition": {"from": "[NEEDS INPUT]", "to": "[NEEDS INPUT]", "by": "[NEEDS INPUT]"},
+  "triggers": [],
+  "recipients": [],
+  "schedule": "",
+  "period": "",
+  "auditFields": [],
+  "relatedRuleIds": [],
+  "conflicts": [],
+  "legacy": {"status": "NotApplicable", "sourceRef": {"path": "", "symbol": "", "lines": ""}, "note": ""},
+  "confidence": "High",
+  "impact": "Medium",
+  "openQuestions": []
+}

@@ -1,0 +1,28 @@
+{
+  "newCodeCoverageMinPercent": 90,
+  "newCodeDuplicationMaxPercent": 3,
+  "minDuplicateBlockLines": 10,
+  "maxNewWarningsInChangedFiles": 0,
+  "blockOnVulnerableSeverities": ["Critical", "High"],
+  "blockOnPatternSeverities": {
+    "security": ["blocker", "critical", "major"],
+    "reliability": ["blocker", "critical", "major"],
+    "performance": ["blocker", "critical"],
+    "maintainability": []
+  },
+  "sonarCloudReference": {
+    "organization": "defra",
+    "qualityGate": "DEFRA Default",
+    "verifiedOn": "2026-12-18",
+    "csharpProfile": "Sonar way comprehensive",
+    "newCodeConditions": {
+      "coverageMinPercent": 90,
+      "duplicatedLinesMaxPercent": 3,
+      "maintainabilityRating": "A",
+      "reliabilityRating": "A",
+      "securityRating": "A",
+      "securityHotspotsReviewedPercent": 100,
+      "newBlockerCriticalMajorIssues": 0
+    }
+  }
+}

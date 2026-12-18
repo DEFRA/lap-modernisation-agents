@@ -1,0 +1,14 @@
+{
+  "journeys": [
+    {
+      "id": "J-01",
+      "name": "[NEEDS INPUT: journey name, e.g. Create and approve a disease profile]",
+      "description": "[NEEDS INPUT: one or two sentences]",
+      "evidence": ["[NEEDS INPUT: menu item, route, page or document section this journey was derived from]"],
+      "steps": [
+        {"id": "S1", "name": "[NEEDS INPUT: what the user does]", "actor": "[NEEDS INPUT: role]", "module": "[NEEDS INPUT: module]", "page": "[NEEDS INPUT: route or screen]", "next": ["S2"]},
+        {"id": "S2", "name": "[NEEDS INPUT]", "actor": "[NEEDS INPUT: role]", "module": "[NEEDS INPUT: module]", "page": "", "noRulesNote": ""}
+      ]
+    }
+  ]
+}

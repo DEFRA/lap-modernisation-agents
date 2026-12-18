@@ -1,0 +1,14 @@
+{
+  "_comment": "Input for save-callpath. One journey per file; saving again replaces that journey. Hop ids are unique across the whole project. Every hop needs a sourceRef (path, symbol, lines) and an evidence note stating what in the code proves the call to the next hop.",
+  "journey": "Name of the journey",
+  "summary": "One line: where the journey starts and ends",
+  "hops": [
+    {
+      "id": "J1-H1",
+      "layer": "UI | Route | Controller | Service | DataAccess | Database | External | Frontend | Configuration | Other",
+      "name": "Human-readable hop name",
+      "sourceRef": {"path": "relative/or/absolute/path", "symbol": "Class.Method", "lines": "10-30"},
+      "evidence": "Quote or describe the line that calls the next hop, e.g. 'line 24 calls _service.GetOrders(id)'"
+    }
+  ]
+}

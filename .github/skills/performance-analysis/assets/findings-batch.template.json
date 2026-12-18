@@ -1,0 +1,30 @@
+{
+  "_comment": "Batch for add-findings. All-or-nothing: if any finding fails validation nothing is saved. Replace placeholders; see finding.template.json for field rules.",
+  "findings": [
+    {
+      "title": "Replace with finding 1 title",
+      "journey": "Replace with journey name",
+      "callPathHopIds": ["J1-H1"],
+      "category": "DataAccess",
+      "antiPattern": "N+1 queries",
+      "sourceRef": {"path": "relative/or/absolute/path.cs", "symbol": "Class.Method", "lines": "10-20"},
+      "excerpt": "verbatim code",
+      "mechanism": "Replace with a precise mechanism of at least twelve words describing what runs and how often.",
+      "trigger": "Replace with the volume or condition, or 'volume unknown - needs input'",
+      "estimatedImpact": {"level": "High", "basis": "volume unknown - needs input", "magnitudeNote": "one query per row"},
+      "confidence": "Confirmed-in-code",
+      "howToConfirm": "Replace with the exact measurement to take",
+      "recommendation": {
+        "summary": "Replace",
+        "steps": ["Replace"],
+        "before": "code before",
+        "after": "code after",
+        "docsRef": "Replace with named official guidance and section"
+      },
+      "tradeoffs": "Replace",
+      "risk": "Replace",
+      "effort": "S",
+      "stackPack": "efcore-and-adonet"
+    }
+  ]
+}

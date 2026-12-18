@@ -3,3 +3,10 @@
 ################################################################################
 
 /.vs
+
+# UAT project state, evidence and reports (may contain sensitive data from UAT environments)
+/uat-projects/
+# Business-rules and performance analysis projects (derived from application code; may contain sensitive detail)
+/analysis-projects/
+__pycache__/
+*.pyc

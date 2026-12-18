@@ -1,0 +1,13 @@
+{
+  "description": "What changed and why, in 2-5 sentences. Plain, factual.",
+  "tickets": ["123"],
+  "typeOfChange": ["Refactor / chore (no functional change)"],
+  "testing": "Commands run and results. Name the new/changed tests. State anything not verified.",
+  "ticked": ["Tests added/updated and passing locally"],
+  "humanAttested": [],
+  "aiDisclosure": {"tool": "GitHub Copilot - dotnet-code-refactor-v2", "reviewer": "Name of the human reviewer"},
+  "securitySummary": "What was checked (gate patterns, vulnerable packages, security-code fast-check) and the result. Findings left open, if any.",
+  "performanceNotes": "Decisions that affect performance (batching, projection, async, caching) and any assumption about data volume.",
+  "releaseRationale": "Components affected per the repo path filters, increment chosen and why (bug fix = patch, feature = minor, breaking = major).",
+  "qualityGate": ""
+}
