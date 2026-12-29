@@ -26,7 +26,8 @@ Compatible with: GitHub Copilot, Claude Code, Codex CLI, Gemini CLI, Cursor, Win
 | Project Management | 1 | Requirements to Scrum Board |
 | Utilities | 1 | GraphAPI Send Mail |
 | UI Compliance | 1 | GDS UI Compliance |
-| **Total** | **21** | |
+| Work Item Delivery | 2 | Azure DevOps Bug Fix Orchestrator *(delegates analysis and implementation to Code Refactor v2)*, Azure DevOps Feature Implementation *(routes each user story part to the matching specialist agent)* |
+| **Total** | **23** | |
 
 ## Available Agents
 
@@ -164,6 +165,26 @@ Cleans and improves legacy code with a strong focus on maintainability, error ha
 Extends v1 (left unchanged) with a `change` mode and a guardrailed delivery pipeline: repo-convention grounding, human-approved plan, performance- and security-aware coding, a Sonar-aligned local quality gate (90% new-code coverage, ≤3% duplication, analyzers, vulnerable packages, secrets, pattern checks), then branch, imperative commit without AI trailer (`-n` only after the gate), and a draft PR using the repo's template and `release:<component>:<level>` labels. Evals: `evals/dotnet-code-refactor/`.
 
 **Skill**: `.github/skills/dotnet-code-refactor-v2/` (scripts: `quality_gate.py`, `delivery.py`; unit tests in `tests/`)
+
+---
+
+### Azure DevOps Bug Fix Orchestrator
+
+**Entry point**: `.github/agents/ado-bug-fix-orchestrator.agent.md` · **Version**: `.github/agents/versions/ado-bug-fix-orchestrator/v1/` · **Setup**: `.github/skills/ado-bug-fix/references/setup.md`
+
+Takes Azure DevOps bug ids and a feature branch name (`bugIds=797083,796952 featureBranch=bugfix/set101`). Reads each bug (fields, discussion, attachments) through a C# tool that keeps the PAT in git-ignored local settings, creates the branch from the latest `origin/main` of `apha-cdc-apps`, sets the bugs Active, delegates root cause analysis and the fix with unit/integration tests to Code Refactor v2 (change mode), verifies each fix with the repository's CI checks, commits one bug per commit, opens one draft PR and posts the bug description, root cause and fix details to each bug's discussion. Human approval gates before every remote change, enforced by an agent-scoped `preToolUse` hook. Playwright parity testing of fixes is planned separately.
+
+**Skill**: `.github/skills/ado-bug-fix/` (C# tool `tool/AdoBugFix` with xUnit tests in `tool/AdoBugFix.Tests`; hook `hooks/pre-tool-use.ps1`)
+
+---
+
+### Azure DevOps Feature Implementation
+
+**Entry point**: `.github/agents/ado-feature-implementation.agent.md` · **Version**: `.github/agents/versions/ado-feature-implementation/v1/` · **Setup**: `.github/skills/ado-bug-fix/references/setup.md` (shared)
+
+Takes Azure DevOps user story ids and a feature branch name (`storyIds=797083,796952 featureBranch=feature/merge-publish-workflows`). Same workflow and human gates as the Bug Fix Orchestrator, using the same tool, PAT file and hook (`--type "User Story"`). Each story's acceptance criteria and affected code are analysed, and each part of the work is routed to the matching specialist agent by its description: GDS UI for pages, Code Refactor v2 (change mode) for backend functionality, .NET Framework Upgrade for version upgrades, Windows Service to Lambda, Service Modernisation, PDF, identity, Graph mail, database and pipeline agents. Parts run one after another, each story gets one verified commit, one draft PR covers all stories, and each story's discussion gets the functionality implemented and important details.
+
+**Skill**: `.github/skills/ado-feature-implementation/` (routing guide `references/agent-routing.md`, templates `references/templates.md`)
 
 ---
 

@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="AdoBugFix/AdoBugFix.csproj" />
+  <Project Path="AdoBugFix.Tests/AdoBugFix.Tests.csproj" />
+</Solution>
