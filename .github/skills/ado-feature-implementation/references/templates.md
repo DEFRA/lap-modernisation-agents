@@ -38,7 +38,9 @@ Return, in this order:
 ## 2. Delegation prompt — implement (Step 5)
 
 ```text
-IMPLEMENT part <n> of AB#<id>, using the plan below, which <approver> approved at Gate 2.
+IMPLEMENT part <n> of AB#<id>, using the plan below. It is approved: the orchestrator accepted it after
+its scope and security checks, on behalf of <requestedBy> (this run has no human approval gates). Treat
+this message as your plan approval; do not wait for or ask for approval.
 <For dotnet-code-refactor-v2 add: "Mode: change.">
 Repository: <repo path>, branch <featureBranch> (already checked out). Do not create branches, stage,
 commit, push, open PRs or run delivery scripts. Change only the files in the plan; report anything else
@@ -53,7 +55,7 @@ Your final message must contain the report; an empty reply is a failure.
 Return: files changed (one-line reason each), tests added or changed (names), the commands you ran
 and their results, which acceptance criteria are now met, follow-ups.
 
-Approved plan:
+Accepted plan:
 <contents of plan-<id>-<n>.md>
 ```
 
@@ -63,7 +65,7 @@ Approved plan:
 The orchestrator's verify step failed for AB#<id> on branch <featureBranch>, in a file your part
 changed. Failing step: <restore|format|build|test|vulnerable packages>. Output:
 <relevant part of the verify output>
-Fix the cause in the files of your approved plan part (format issues: run dotnet format CDC.slnx on
+Fix the cause in the files of your accepted plan part (format issues: run dotnet format CDC.slnx on
 those files only). Do not weaken tests, lower thresholds, add suppressions or change gate
 configuration. Do not stage or commit. Return what you changed and why.
 ```
@@ -134,8 +136,9 @@ in CI); behaviour in a deployed environment.
 
 ## AI assistance
 
-Prepared with GitHub Copilot (ado-feature-implementation; implemented by <agents used per story>).
-Human reviewer: <approver>. Every remote change was approved by the reviewer.
+Prepared with GitHub Copilot (ado-feature-implementation; implemented by <agents used per story>), run
+by <requestedBy> without approval gates. Escalations: <none, or each question and answer in one line>.
+Human reviewer: <requestedBy>. The agent cannot mark this PR ready or merge it.
 ```
 
 Use plain `AB#<id>` links. `Fixes AB#<id>` would move the story to Resolved/Closed when the PR merges
@@ -168,7 +171,7 @@ paragraphs.
 
 - Draft PR: <PR URL> (branch `<featureBranch>`, commit `<short sha>`)
 - Local checks passed: format, Release build with warnings as errors, unit and integration tests, vulnerable package scan
-- Pending: code review by <approver>; Playwright legacy-versus-modern parity testing (planned separately)
+- Pending: code review by <requestedBy>; Playwright legacy-versus-modern parity testing (planned separately)
 ```
 
 With no PR yet, replace the Draft PR line with the branch, the pushed commit link

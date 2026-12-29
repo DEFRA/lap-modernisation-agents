@@ -62,13 +62,13 @@ internal sealed class Options
         return ids.Count > 0 ? ids : throw new ToolException($"--{name} needs at least one work item id.", 2);
     }
 
-    /// <summary>The human who approved a remote write. Required so nothing changes outside the laptop without a named approval.</summary>
+    /// <summary>The person accountable for a remote write (the human who started the run), so nothing changes outside the laptop unattributed.</summary>
     public string RequireConfirmation()
     {
         var who = Get("confirmed-by");
         if (string.IsNullOrWhiteSpace(who) || who.Equals("true", StringComparison.OrdinalIgnoreCase))
         {
-            throw new ToolException("This command changes something outside this machine. Pass --confirmed-by \"<name of the person who approved it>\".", 2);
+            throw new ToolException("This command changes something outside this machine. Pass --confirmed-by \"<name of the person accountable for the run>\".", 2);
         }
 
         return who.Trim();

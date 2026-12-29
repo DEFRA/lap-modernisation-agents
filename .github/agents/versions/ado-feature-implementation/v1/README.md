@@ -11,8 +11,11 @@
 
 Input: Azure DevOps user story ids and a feature branch name. Same workflow as
 `ado-bug-fix-orchestrator` (read, Active state, branch from the latest `origin/main`, verify, one
-commit per item, draft PR, discussion comment, four human gates), with these differences:
+commit per item, draft PR, discussion comment, no approval gates and the same escalation rules), with
+these differences:
 
+- Extra escalation rule B6: no agent fits a part, or the chosen agent needs inputs the story and the
+  code do not give. When two agents fit, the more specific one is chosen and the reason recorded.
 - Each story is analysed (acceptance criteria and affected code) and split into parts; each part is
   routed to the matching specialist agent by its description (`references/agent-routing.md`):
   `gds-ui` for UI, `dotnet-code-refactor-v2` (change mode) for backend functionality,
@@ -40,3 +43,9 @@ commit per item, draft PR, discussion comment, four human gates), with these dif
 ## Deprecation
 
 None.
+
+## Change log
+
+- 2026-12-29 (before release): the four approval gates (start work, routing and plan, publish, story
+  comments) were replaced by escalation rules; intake no longer asks for an approver (`requestedBy`
+  defaults to the git user name).

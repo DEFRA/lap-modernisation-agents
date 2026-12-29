@@ -29,11 +29,11 @@ public class OptionsAndSecretScanTests
     [InlineData("")]
     [InlineData("--confirmed-by")]
     [InlineData("--confirmed-by| ")]
-    public void Remote_writes_need_a_named_approver(string arguments) =>
+    public void Remote_writes_need_a_named_person(string arguments) =>
         Assert.Throws<ToolException>(() => new Options(arguments.Split('|', StringSplitOptions.RemoveEmptyEntries)).RequireConfirmation());
 
     [Fact]
-    public void Returns_the_named_approver() =>
+    public void Returns_the_named_person() =>
         Assert.Equal("Jo Bloggs", new Options(["--confirmed-by", "Jo Bloggs "]).RequireConfirmation());
 
     [Theory]

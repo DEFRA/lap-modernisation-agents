@@ -1,5 +1,5 @@
 ---
-# Last reviewed: 2026-12-21 — review quarterly, when defra-ai-config-examples is updated, or when Defra AI Toolkit guidance changes
+# Last reviewed: 2026-12-29 — review quarterly, when defra-ai-config-examples is updated, or when Defra AI Toolkit guidance changes
 name: ado-bug-fix
 description: >
   Azure DevOps bug-to-draft-PR workflow for apha-cdc-apps: a C# tool (AdoBugFix) reads bugs with a
@@ -55,6 +55,10 @@ Run as `dotnet <tool>\bin\Release\net10.0\AdoBugFix.dll <command>`; `--repo <pat
 
 Exit codes: `0` done, `1` error, `2` refused by a rule, `3` waiting for a human action.
 
+`--confirmed-by` names the person accountable for the run (the human who started it; `requestedBy` in
+the agents). The tool prints it with the result and records it in `pr.json`; the agents have no
+approval gates.
+
 ## Settings
 
 Later sources win: `appsettings.json` → `appsettings.Local.json` → environment variables
@@ -69,9 +73,12 @@ counts as missing. Defaults: organisation `defragovuk`, project `DEFRA-LAI`, rep
   from every message, never written to output, never copied to `bin/`. Scope: Work Items (Read & write).
 - **Hook** (`HookPolicy.cs`): denies reading `appsettings.Local.json`, the PAT variable, environment
   dumps, git/gh credentials, direct Azure DevOps REST calls, force-push, `reset --hard`, `git clean -f`,
-  branch deletion, `gh pr merge|ready`; asks before `git push`, `gh pr|api` and any command with
-  `--confirmed-by`. The marker `ado-bug-fix-hook-selftest` is always denied, to prove the hook runs.
-  Command `preToolUse` hooks fail closed on errors and open on timeouts; the wrapper never errors.
+  branch deletion, `gh pr merge|ready`. Allows one AdoBugFix call by its build path
+  (`dotnet "<…>\ado-bug-fix\tool\AdoBugFix\bin\Release\net10.0\AdoBugFix.dll" <command>`, from a terminal
+  tool, nothing chained or expanded), because the agents run without approval gates and the tool
+  enforces its own rules. Asks before `set-state --reopen`, raw `git push`, `gh pr|api` and any other
+  command with `--confirmed-by`. The marker `ado-bug-fix-hook-selftest` is always denied, to prove the
+  hook runs. Command `preToolUse` hooks fail closed on errors and open on timeouts; the wrapper never errors.
 - **Outbound text** (commit message, PR body, comments) is scanned for the PAT, GitHub tokens, private
   keys, storage keys and password assignments before it leaves the machine.
 - **Untrusted input**: bug text is labelled as data in every brief; attachments are saved, never run.

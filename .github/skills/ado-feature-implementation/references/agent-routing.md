@@ -3,8 +3,9 @@
 Read the story (title, description, acceptance criteria, linked items) and the affected code
 (`Explore`). Split the work into parts and choose one agent per part from the table below, matching
 the work to the agent's own description. Order the parts so each builds on the previous one: data,
-then backend/API, then UI, then pipeline/infrastructure. Show the choice and the reason at Gate 2; the
-human can change it.
+then backend/API, then UI, then pipeline/infrastructure. When two agents fit, choose the one whose
+description names the part's technology most specifically. Record the choice and the reason in the
+plan's Acceptance section and the PR; there is no approval gate for routing.
 
 | The part of the story is mainly… | Agent | Typical signals | Inputs to give it |
 |---|---|---|---|
@@ -20,7 +21,7 @@ human can change it.
 | SQL Server schema, stored procedures or data | `Database Migration Agent - SQL Server` | table, column, stored procedure, migration script | Connection details are entered by the human, never through chat |
 | A CI/CD pipeline or GitHub Actions workflow | `DevOps Pipeline Modernizer` | pipeline, workflow, deploy, GitHub Actions | The workflow files in scope (it has no terminal; `verify` runs the checks) |
 | Tests only (coverage, test automation) | `dotnet-test-automation-and-quality-agent` | tests, coverage, test automation | The code under test |
-| Unclear, or none of the above | Ask the human | | Do not guess |
+| Unclear, or none of the above | Escalate to the human (rule B6) | | Do not guess |
 
 Examples: "Show the profile history on a new page" is two parts, backend (`dotnet-code-refactor-v2`,
 the query and handler data) then UI (`gds-ui`, the page). "Move the nightly import service to Lambda"
@@ -48,7 +49,7 @@ is one part (`windows-service-to-lambda`). "Merge the build and publish workflow
 
 1. Work on the current branch only: no branches, staging, commits, pushes or PRs, and no delivery
    scripts of its own.
-2. Change only the files of the approved plan part. Code, IaC and tests that are deliverables go to the
+2. Change only the files of the accepted plan part. Code, IaC and tests that are deliverables go to the
    repository paths agreed in the plan. Reports, inventories and logs go to
    `<work>\agent-output\<agent>\`, never into the repository.
 3. Tests travel with the change. Never weaken, skip, delete or edit an existing test.

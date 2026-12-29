@@ -32,7 +32,7 @@ internal sealed partial class Commands(ToolSettings settings, Options options)
                                                            on the staged changes; records the result for commit.
               commit    --message-file <f>                 Commit the verified staged changes with the human's git identity.
 
-            Remote changes (need --confirmed-by "<name of the approver>")
+            Remote changes (need --confirmed-by "<name of the person accountable for the run>")
               set-state --ids <ids> --state Active [--reopen]
               comment   --id <id> --file <markdown> [--again]
               push
@@ -222,7 +222,7 @@ internal sealed partial class Commands(ToolSettings settings, Options options)
         var state = options.Require("state");
         var allowed = settings.AllowedStates.FirstOrDefault(s => s.Equals(state, StringComparison.OrdinalIgnoreCase))
             ?? throw new ToolException($"State '{state}' is not allowed. Allowed: {string.Join(", ", settings.AllowedStates)} (AzureDevOps:AllowedStates).", 2);
-        var approver = options.RequireConfirmation();
+        var requestedBy = options.RequireConfirmation();
 
         using var ado = new AzureDevOpsClient(settings);
         var briefs = new List<BugBrief>();
@@ -251,7 +251,7 @@ internal sealed partial class Commands(ToolSettings settings, Options options)
             }
 
             var updated = await ado.UpdateStateAsync(brief.Id, allowed, brief.Revision, CancellationToken.None);
-            Console.WriteLine($"{brief.Id}: {brief.State} -> {updated["fields"]?["System.State"]} (rev {updated["rev"]}), approved by {approver}. {brief.Url}");
+            Console.WriteLine($"{brief.Id}: {brief.State} -> {updated["fields"]?["System.State"]} (rev {updated["rev"]}), on behalf of {requestedBy}. {brief.Url}");
         }
 
         return 0;
@@ -268,7 +268,7 @@ internal sealed partial class Commands(ToolSettings settings, Options options)
         var id = ids[0];
         var markdown = ReadInputFile("file");
         RefuseSecrets(markdown, "comment");
-        var approver = options.RequireConfirmation();
+        var requestedBy = options.RequireConfirmation();
 
         using var ado = new AzureDevOpsClient(settings);
         var html = HtmlText.MarkdownToHtml(markdown);
@@ -283,7 +283,7 @@ internal sealed partial class Commands(ToolSettings settings, Options options)
         }
 
         var posted = await ado.AddCommentAsync(id, html, CancellationToken.None);
-        Console.WriteLine($"{id}: comment {posted["id"]} posted, approved by {approver}. {settings.WorkItemUrl(id)}");
+        Console.WriteLine($"{id}: comment {posted["id"]} posted on behalf of {requestedBy}. {settings.WorkItemUrl(id)}");
         return 0;
     }
 
@@ -414,7 +414,7 @@ internal sealed partial class Commands(ToolSettings settings, Options options)
     {
         var repo = Repo();
         var branch = RequireFeatureBranch(repo);
-        var approver = options.RequireConfirmation();
+        var requestedBy = options.RequireConfirmation();
         if (repo.StatusLines().Count > 0)
         {
             throw new ToolException("The working tree has uncommitted changes. Commit or discard them before pushing.", 2);
@@ -427,7 +427,7 @@ internal sealed partial class Commands(ToolSettings settings, Options options)
         }
 
         repo.Push(branch);
-        Console.WriteLine($"Pushed {branch} with {commits.Count} commit(s), approved by {approver}:");
+        Console.WriteLine($"Pushed {branch} with {commits.Count} commit(s) on behalf of {requestedBy}:");
         foreach (var (sha, subject) in commits)
         {
             Console.WriteLine($"  {sha} {subject}");
@@ -444,7 +444,7 @@ internal sealed partial class Commands(ToolSettings settings, Options options)
         var bodyFile = Path.GetFullPath(options.Require("body-file"));
         var body = ReadInputFile("body-file");
         var labels = options.GetList("labels");
-        var approver = options.RequireConfirmation();
+        var requestedBy = options.RequireConfirmation();
 
         if (title.Length > 120)
         {
@@ -472,7 +472,7 @@ internal sealed partial class Commands(ToolSettings settings, Options options)
         if (existing.Count > 0)
         {
             var found = PullRequestLinks.PullUrl(settings.GitHubRepository, existing[^1]);
-            SavePullRequest(folder, found, local, approver);
+            SavePullRequest(folder, found, local, requestedBy);
             Console.WriteLine($"A pull request for {branch} already exists: {found}. Nothing created.");
             return 0;
         }
@@ -505,8 +505,8 @@ internal sealed partial class Commands(ToolSettings settings, Options options)
 
         var created = GhOrThrow([.. arguments]);
         var url = created.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(l => l.Trim()).LastOrDefault(l => l.StartsWith("https://", StringComparison.Ordinal)) ?? created.Trim();
-        SavePullRequest(folder, url, local, approver);
-        Console.WriteLine($"Draft PR created, approved by {approver}: {url}");
+        SavePullRequest(folder, url, local, requestedBy);
+        Console.WriteLine($"Draft PR created on behalf of {requestedBy}: {url}");
         return 0;
     }
 
@@ -570,12 +570,12 @@ internal sealed partial class Commands(ToolSettings settings, Options options)
         }
     }
 
-    private static void SavePullRequest(string folder, string url, string headSha, string? approver)
+    private static void SavePullRequest(string folder, string url, string headSha, string? requestedBy)
     {
         var record = new JsonObject { ["url"] = url, ["headSha"] = headSha };
-        if (approver is not null)
+        if (requestedBy is not null)
         {
-            record["approvedBy"] = approver;
+            record["requestedBy"] = requestedBy;
         }
 
         File.WriteAllText(Path.Combine(folder, "pr.json"), record.ToJsonString(Indented));

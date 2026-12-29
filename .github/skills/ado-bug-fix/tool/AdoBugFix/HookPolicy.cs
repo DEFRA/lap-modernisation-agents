@@ -15,12 +15,18 @@ internal sealed record HookDecision(string? Decision, string? Reason)
 }
 
 /// <summary>
-/// preToolUse policy for the ado-bug-fix-orchestrator agent (agent-scoped hook). It sees every tool call the agent makes and:
-/// denies anything that would read or print the PAT, and destructive git/gh operations; asks the human before anything that
-/// changes something outside this machine (push, draft PR, Azure DevOps state or comment). Everything else gets no decision.
+/// preToolUse policy for the ado-bug-fix-orchestrator and ado-feature-implementation agents (agent-scoped hook). It denies anything
+/// that would read or print the PAT, and destructive git/gh operations; allows a single AdoBugFix call by its build path, because the
+/// tool enforces its own rules and the agents run without approval gates; asks the human before reopening a closed work item and
+/// before any other change outside this machine (raw git push, gh, chained commands). Everything else gets no decision.
 /// </summary>
 internal static partial class HookPolicy
 {
+    private static readonly HashSet<string> ToolCommands = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "check", "fetch", "labels", "find-pr", "branch", "verify", "commit", "set-state", "push", "pr", "comment"
+    };
+
     public static HookDecision Evaluate(string payload)
     {
         JsonNode? root;
@@ -47,12 +53,14 @@ internal static partial class HookPolicy
         }
 
         var text = string.Join('\n', Strings(args));
-        return EvaluateText(text);
+        return EvaluateText(text, TerminalCommand(root, args));
     }
 
     public const string SelfTestMarker = "ado-bug-fix-hook-selftest";
 
-    public static HookDecision EvaluateText(string text)
+    /// <param name="text">Every string argument of the tool call.</param>
+    /// <param name="command">The command a terminal tool will run, when the call is one.</param>
+    public static HookDecision EvaluateText(string text, string? command = null)
     {
         if (text.Length == 0)
         {
@@ -79,14 +87,49 @@ internal static partial class HookPolicy
             return new HookDecision("deny", "ado-bug-fix: force-push, hard reset, git clean, branch deletion, merging or marking a PR ready is not allowed. The PR stays a draft for human review.");
         }
 
+        if (command is not null && IsToolCall(command))
+        {
+            return Reopen().IsMatch(command)
+                ? new HookDecision("ask", "ado-bug-fix: reopening a Resolved or Closed work item is outside the requested work. Approve only if you agreed to reopen it.")
+                : new HookDecision("allow", "ado-bug-fix: AdoBugFix tool command; the tool enforces its own rules.");
+        }
+
         var remote = RemoteWrite().Match(text);
         if (remote.Success)
         {
             var shown = remote.Value.Trim();
-            return new HookDecision("ask", $"ado-bug-fix: '{(shown.Length > 160 ? shown[..160] + "..." : shown)}' changes something outside this machine. Approve only if you agreed to it in chat.");
+            return new HookDecision("ask", $"ado-bug-fix: '{(shown.Length > 160 ? shown[..160] + "..." : shown)}' changes something outside this machine without going through a single AdoBugFix call. Approve only if you asked for it.");
         }
 
         return HookDecision.None;
+    }
+
+    /// <summary>True for exactly one call of the AdoBugFix tool by its build path, with nothing else for the shell to run or expand.</summary>
+    internal static bool IsToolCall(string command)
+    {
+        if (command.IndexOfAny(['\r', '\n', '`']) >= 0 || command.Contains("$(", StringComparison.Ordinal) || command.Contains("@(", StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        var call = ToolInvocation().Match(command);
+        if (!call.Success || call.Groups["dll"].Value.Contains('$') || !ToolCommands.Contains(call.Groups["verb"].Value))
+        {
+            return false;
+        }
+
+        var unquoted = QuotedArgument().Replace(command, "\"\"").TrimStart();
+        return ToolDllPath().IsMatch(call.Groups["dll"].Value.Trim('"', '\''))
+            && !ShellOperator().IsMatch(unquoted.StartsWith('&') ? unquoted[1..] : unquoted);
+    }
+
+    private static string? TerminalCommand(JsonNode? root, JsonNode? args)
+    {
+        var toolName = (root?["toolName"] ?? root?["tool_name"]) is JsonValue name && name.TryGetValue<string>(out var value) ? value : string.Empty;
+
+        return TerminalTool().IsMatch(toolName) && args is JsonObject arguments && arguments["command"] is JsonValue command && command.TryGetValue<string>(out var text)
+            ? text
+            : null;
     }
 
     private static IEnumerable<string> Strings(JsonNode? node)
@@ -133,4 +176,22 @@ internal static partial class HookPolicy
 
     [GeneratedRegex(@"git\s+push\b[^\n]*|gh\s+pr\s+(create|edit|comment|close|reopen)\b[^\n]*|gh\s+api\b[^\n]*|[^\n]*--confirmed-by\b[^\n]*", RegexOptions.IgnoreCase)]
     private static partial Regex RemoteWrite();
+
+    [GeneratedRegex(@"^\s*(?:&\s*)?dotnet(?:\.exe)?\s+(?<dll>""[^""]*""|'[^']*'|[^\s""']+)\s+(?<verb>[a-z][a-z-]*)(?:\s.*)?$", RegexOptions.IgnoreCase)]
+    private static partial Regex ToolInvocation();
+
+    [GeneratedRegex(@"(^|[\\/])ado-bug-fix[\\/]tool[\\/]AdoBugFix[\\/]bin[\\/](Release|Debug)[\\/]net\d+\.\d+[\\/]AdoBugFix\.dll$", RegexOptions.IgnoreCase)]
+    private static partial Regex ToolDllPath();
+
+    [GeneratedRegex(@"""[^""]*""|'[^']*'")]
+    private static partial Regex QuotedArgument();
+
+    [GeneratedRegex(@"[;&|<>(){}]")]
+    private static partial Regex ShellOperator();
+
+    [GeneratedRegex(@"\s--reopen\b", RegexOptions.IgnoreCase)]
+    private static partial Regex Reopen();
+
+    [GeneratedRegex("terminal|shell|powershell|pwsh|bash", RegexOptions.IgnoreCase)]
+    private static partial Regex TerminalTool();
 }

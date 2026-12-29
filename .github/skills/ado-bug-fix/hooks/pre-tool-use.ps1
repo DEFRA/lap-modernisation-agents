@@ -26,7 +26,7 @@ if ($payload -match 'appsettings\.Local\.json|ADO_BUGFIX_PAT|ado-bug-fix-hook-se
     [Console]::Out.Write('{"permissionDecision":"deny","permissionDecisionReason":"ado-bug-fix (fallback rules): credential access or hook self-test. Build the AdoBugFix tool for the full policy."}')
 }
 elseif ($payload -match 'git\s+push|gh\s+(pr|api)\b|--confirmed-by|reset\s+--hard|--force') {
-    [Console]::Out.Write('{"permissionDecision":"ask","permissionDecisionReason":"ado-bug-fix (fallback rules): this changes something outside this machine or rewrites history. Approve only if you agreed to it in chat."}')
+    [Console]::Out.Write('{"permissionDecision":"ask","permissionDecisionReason":"ado-bug-fix (fallback rules): the AdoBugFix tool is not built, so this change outside this machine or history rewrite cannot be checked. Approve only if you expected it."}')
 }
 else {
     [Console]::Out.Write('{}')

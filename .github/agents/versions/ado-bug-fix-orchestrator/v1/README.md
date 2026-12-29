@@ -15,9 +15,11 @@ delegates root cause analysis, planning and implementation (with unit and integr
 `dotnet-code-refactor-v2` in change mode, verifies and commits each fix separately, pushes, opens one
 draft PR and posts the description, root cause analysis and fix details to each bug's discussion.
 
-Human gates: start work (branch and Active state), plan approval, publish (push and draft PR), bug
-comments. An agent-scoped `preToolUse` hook asks before remote changes and denies credential access and
-destructive git operations.
+No approval gates: the agent asks a human only for security decisions, repeated failures (three attempts
+or no progress) and work outside the bugs' requirements (escalation rules S1-S5, L1-L2 and B1-B5 in the
+agent file). An agent-scoped `preToolUse` hook denies credential access and destructive git operations,
+lets single AdoBugFix tool calls run without a prompt, and asks before reopening a closed work item or
+any raw push or gh call.
 
 ## Dependencies
 
@@ -36,3 +38,9 @@ destructive git operations.
 ## Deprecation
 
 None.
+
+## Change log
+
+- 2026-12-29 (before release): the four approval gates (start work, plan, publish, bug comments) were
+  replaced by escalation rules; intake no longer asks for an approver (`requestedBy` defaults to the git
+  user name); the hook allows the tool's own commands.

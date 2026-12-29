@@ -63,6 +63,12 @@ own; the tool refuses AI or bot identities.
 
   Expected output: a JSON object with `"permissionDecision":"ask"`.
 
+  A single call of the built tool by its full path (for example
+  `dotnet "<…>\AdoBugFix.dll" check`) gets `"permissionDecision":"allow"`: the agents run their steps
+  without approval prompts and stop only for their escalation rules. Other terminal commands they run
+  (`git status`, `git diff`, `git add`, `dotnet build`) follow your VS Code terminal auto-approve
+  settings (`chat.tools.terminal.autoApprove`).
+
 ## 6. Run it
 
 In Copilot Chat, select the **ado-bug-fix-orchestrator** agent and send, for example:
