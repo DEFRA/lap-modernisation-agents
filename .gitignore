@@ -10,3 +10,8 @@
 /analysis-projects/
 __pycache__/
 *.pyc
+
+# ado-bug-fix tool: appsettings.Local.json holds the Azure DevOps PAT; build output
+**/appsettings.Local.json
+.github/skills/ado-bug-fix/tool/**/bin/
+.github/skills/ado-bug-fix/tool/**/obj/
